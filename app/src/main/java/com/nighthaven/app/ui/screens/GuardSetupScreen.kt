@@ -40,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nighthaven.app.data.NightHavenRepository
+import com.nighthaven.app.domain.engine.AntiSabotagePolicy
 import com.nighthaven.app.domain.model.NightHavenState
 import com.nighthaven.app.domain.model.NightWindow
 import com.nighthaven.app.domain.model.UnlockSanctuaryMode
@@ -47,7 +48,9 @@ import com.nighthaven.app.platform.HyperOsHealthStatus
 import com.nighthaven.app.platform.HyperOsSurvivalHelper
 import com.nighthaven.app.platform.InstalledAppInfo
 import com.nighthaven.app.platform.InstalledAppsHelper
+import com.nighthaven.app.platform.NightGuardAccessibilityService
 import com.nighthaven.app.ui.components.AppPickerDialog
+import com.nighthaven.app.ui.components.NightAntiSabotageDialog
 import com.nighthaven.app.ui.overlay.NightOverlayController
 import com.nighthaven.app.ui.overlay.NightSanctuaryOverlayController
 import com.nighthaven.app.ui.theme.NightPalette
@@ -55,9 +58,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 private val NIGHT_WINDOW_PRESETS = listOf(
-    NightWindow(22, 30, 2, 30),
-    NightWindow(23, 0, 3, 0),
-    NightWindow(22, 0, 6, 0)
+    NightWindow(22, 30, 6, 0),
+    NightWindow(23, 0, 6, 0),
+    NightWindow(22, 0, 6, 30)
 )
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -71,6 +74,7 @@ fun GuardSetupScreen(
     var installedApps by remember { mutableStateOf<List<InstalledAppInfo>>(emptyList()) }
     var showMonitoredPicker by remember { mutableStateOf(false) }
     var showWhitelistPicker by remember { mutableStateOf(false) }
+    var showAntiSabotageDialog by remember { mutableStateOf(false) }
 
     val exportBackupLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json")
@@ -115,6 +119,30 @@ fun GuardSetupScreen(
         installedApps.associate { it.packageName to it.label }
     }
 
+    if (showAntiSabotageDialog) {
+        val isNight = NightHavenRepository.isNightWindowNow()
+        NightAntiSabotageDialog(
+            isNightWindow = isNight,
+            nightWindow = state.settings.nightWindow,
+            onKeepGuarding = { showAntiSabotageDialog = false },
+            onConfirmTemporaryPause = { effectiveMinutes ->
+                showAntiSabotageDialog = false
+                NightHavenRepository.pauseGuardTemporarily(effectiveMinutes)
+                NightGuardAccessibilityService.scheduleTemporaryPauseExpiry(effectiveMinutes)
+                val label = if (effectiveMinutes >= 60 && effectiveMinutes % 60 == 0) {
+                    "${effectiveMinutes / 60} 小时"
+                } else {
+                    "$effectiveMinutes 分钟"
+                }
+                Toast.makeText(
+                    context,
+                    "已临时暂停 $label，到期自动恢复守护",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        )
+    }
+
     if (showMonitoredPicker) {
         AppPickerDialog(
             title = "自定义受守护的娱乐/直播应用",
@@ -122,9 +150,16 @@ fun GuardSetupScreen(
             allApps = installedApps,
             selectedPackages = state.settings.monitoredPackages,
             onTogglePackage = { pkg, checked ->
-                NightHavenRepository.updateSettings { s ->
-                    val next = if (checked) s.monitoredPackages + pkg else s.monitoredPackages - pkg
-                    s.copy(monitoredPackages = next)
+                val isNight = NightHavenRepository.isNightWindowNow()
+                val next = if (checked) state.settings.monitoredPackages + pkg else state.settings.monitoredPackages - pkg
+                if (AntiSabotagePolicy.isRemovalBlocked(isNight, state.settings.monitoredPackages, next)) {
+                    Toast.makeText(
+                        context,
+                        "深夜时段禁止移出受守护应用，天亮后再调整吧",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                } else {
+                    NightHavenRepository.updateSettings { it.copy(monitoredPackages = next) }
                 }
             },
             onDismiss = { showMonitoredPicker = false }
@@ -163,13 +198,64 @@ fun GuardSetupScreen(
         )
 
         // Core Switches
+        val remainingPauseMin = AntiSabotagePolicy.remainingPauseMinutes(
+            guardPausedUntilMs = state.settings.guardPausedUntilMs,
+            nowMs = System.currentTimeMillis()
+        )
         SectionCard(title = "核心开关") {
+            if (remainingPauseMin > 0) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(NightPalette.GentleCoral.copy(alpha = 0.14f))
+                        .padding(12.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = "临时暂停中 · 约 $remainingPauseMin 分钟后自动恢复守护",
+                            color = NightPalette.GentleCoral,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Text(
+                            text = "立即恢复",
+                            color = NightPalette.CandleAmber,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(100.dp))
+                                .background(NightPalette.CandleAmber.copy(alpha = 0.16f))
+                                .clickable {
+                                    NightHavenRepository.resumeGuardImmediately()
+                                    NightGuardAccessibilityService.cancelTemporaryPauseExpiry()
+                                    Toast.makeText(context, "已立即恢复深夜守护 ✓", Toast.LENGTH_SHORT).show()
+                                }
+                                .padding(horizontal = 10.dp, vertical = 5.dp)
+                        )
+                    }
+                }
+            }
             ToggleRow(
                 title = "启用深夜护栏拦截",
-                subtitle = "开启后监测下方你自由选择的全部应用",
+                subtitle = if (NightHavenRepository.isNightWindowNow()) {
+                    "深夜防自毁已生效：关闭需冷静 60 秒 + 手打确认，仅暂停 15 分钟"
+                } else {
+                    "全天候防手贱保护：关闭需冷静 30 秒且仅临时暂停（到深夜必自动恢复）"
+                },
                 checked = state.settings.guardEnabled,
                 onCheckedChange = { enabled ->
-                    NightHavenRepository.updateSettings { it.copy(guardEnabled = enabled) }
+                    if (AntiSabotagePolicy.requiresDisableGate(state.settings.guardEnabled, enabled)) {
+                        showAntiSabotageDialog = true
+                    } else {
+                        NightHavenRepository.updateSettings { it.copy(guardEnabled = enabled, guardPausedUntilMs = 0L) }
+                        if (enabled) NightGuardAccessibilityService.cancelTemporaryPauseExpiry()
+                    }
                 }
             )
             ToggleRow(
