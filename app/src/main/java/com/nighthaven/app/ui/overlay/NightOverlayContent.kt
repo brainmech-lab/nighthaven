@@ -65,7 +65,7 @@ fun NightOverlayContent(
     haptics: AffectiveHapticsEngine,
     readCardIds: Set<String>,
     onChooseRetreat: (EmotionTag?) -> Unit,
-    onChooseProceed: (EmotionTag?, Int) -> Unit
+    onChooseProceed: (EmotionTag?, UsageIntention, String, Int) -> Unit
 ) {
     var secondsLeft by remember(challenge) { mutableIntStateOf(challenge.waitSeconds) }
     var selectedEmotion by remember { mutableStateOf<EmotionTag?>(null) }
@@ -371,7 +371,7 @@ fun NightOverlayContent(
         Spacer(modifier = Modifier.height(10.dp))
 
         OutlinedButton(
-            onClick = { onChooseProceed(selectedEmotion, dynamicGraceMinutes) },
+            onClick = { onChooseProceed(selectedEmotion, selectedIntention, studyTopic, dynamicGraceMinutes) },
             enabled = challengePassed,
             shape = RoundedCornerShape(100.dp),
             modifier = Modifier

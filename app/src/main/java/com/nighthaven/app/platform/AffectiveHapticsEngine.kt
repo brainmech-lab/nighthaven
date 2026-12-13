@@ -107,6 +107,31 @@ class AffectiveHapticsEngine(context: Context) {
         }
     }
 
+    /**
+     * Soft descending sunset fade (~0.85s) for 60-second wrap-up warnings.
+     * Feels like a quiet tide receding rather than an alarm.
+     */
+    fun playGentleSunsetFade(intensity: HapticIntensity = HapticIntensity.GENTLE) {
+        val v = vibrator ?: return
+        if (!v.hasVibrator()) return
+        runCatching {
+            if (v.hasAmplitudeControl()) {
+                val timings = longArrayOf(0, 220, 80, 240, 90, 220)
+                val amplitudes = intArrayOf(
+                    0,
+                    scaled(150, intensity),
+                    0,
+                    scaled(105, intensity),
+                    0,
+                    scaled(65, intensity)
+                )
+                v.vibrate(VibrationEffect.createWaveform(timings, amplitudes, -1))
+            } else {
+                v.vibrate(VibrationEffect.createOneShot(140, VibrationEffect.DEFAULT_AMPLITUDE))
+            }
+        }
+    }
+
     fun cancel() {
         runCatching { vibrator?.cancel() }
     }

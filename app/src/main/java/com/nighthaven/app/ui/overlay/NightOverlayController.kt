@@ -28,6 +28,8 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.nighthaven.app.R
 import com.nighthaven.app.data.NightHavenRepository
 import com.nighthaven.app.domain.engine.FrictionEngine
+import com.nighthaven.app.domain.engine.GraceReminderType
+import com.nighthaven.app.domain.model.UsageIntention
 import com.nighthaven.app.platform.AffectiveHapticsEngine
 import com.nighthaven.app.platform.NightGuardAccessibilityService
 import com.nighthaven.app.ui.theme.NightHavenTheme
@@ -200,7 +202,7 @@ object NightOverlayController {
                                 dismissOnMain(returnedHome = false)
                             }
                         },
-                        onChooseProceed = { emotion, graceMinutes ->
+                        onChooseProceed = { emotion, intention, studyTopic, graceMinutes ->
                             haptics.cancel()
                             if (!isPreview) {
                                 NightHavenRepository.recordProceeded(
@@ -211,8 +213,31 @@ object NightOverlayController {
                                 NightGuardAccessibilityService.scheduleGraceExpiry(
                                     packageName = targetPackage,
                                     appName = appName.ifBlank { "娱乐应用" },
-                                    graceMinutes = graceMinutes
+                                    graceMinutes = graceMinutes,
+                                    intention = intention,
+                                    studyTopic = studyTopic
                                 )
+                            } else {
+                                // Instant live preview of the non-blocking pulse banner
+                                val previewType = if (intention == UsageIntention.STUDY_45 || intention == UsageIntention.STUDY_60) {
+                                    GraceReminderType.ANCHOR
+                                } else {
+                                    GraceReminderType.SUNSET_WARNING
+                                }
+                                val previewText = if (previewType == GraceReminderType.ANCHOR) {
+                                    val topic = studyTopic.trim().ifEmpty { "刷课专注" }
+                                    "小火苗轻轻拍了你一下：还在看「$topic」吗？"
+                                } else {
+                                    "还有 60 秒收尾，准备把「${appName.ifBlank { "哔哩哔哩" }}」放下吧"
+                                }
+                                mainHandler.postDelayed({
+                                    GentlePulseBannerController.show(
+                                        context = appContext,
+                                        type = previewType,
+                                        message = previewText,
+                                        hapticsEnabled = state.settings.hapticsEnabled
+                                    )
+                                }, 320L)
                             }
                             dismissOnMain(returnedHome = false)
                         }

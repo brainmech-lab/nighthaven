@@ -6,7 +6,12 @@ import android.os.Looper
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
 import com.nighthaven.app.data.NightHavenRepository
+import com.nighthaven.app.domain.engine.GraceReminderPlanner
+import com.nighthaven.app.domain.engine.GraceReminderType
+import com.nighthaven.app.domain.engine.IncomingCallBypassPolicy
 import com.nighthaven.app.domain.engine.UnlockSanctuaryPolicy
+import com.nighthaven.app.domain.model.UsageIntention
+import com.nighthaven.app.ui.overlay.GentlePulseBannerController
 import com.nighthaven.app.ui.overlay.NightOverlayController
 import com.nighthaven.app.ui.overlay.NightSanctuaryOverlayController
 import java.util.concurrent.ConcurrentHashMap
@@ -47,7 +52,8 @@ class NightGuardAccessibilityService : AccessibilityService() {
         )
 
         private val mainHandler = Handler(Looper.getMainLooper())
-        private val expiryRunnables = ConcurrentHashMap<String, Runnable>()
+        private val sessionRunnables = ConcurrentHashMap<String, MutableList<Runnable>>()
+        private val tempPauseRunnables = mutableListOf<Runnable>()
 
         fun isRunning(): Boolean = instance != null
 
@@ -72,27 +78,117 @@ class NightGuardAccessibilityService : AccessibilityService() {
             }
         }
 
-        fun scheduleGraceExpiry(packageName: String, appName: String, graceMinutes: Int) {
+        fun scheduleGraceExpiry(
+            packageName: String,
+            appName: String,
+            graceMinutes: Int,
+            intention: UsageIntention = UsageIntention.MINDLESS,
+            studyTopic: String = ""
+        ) {
             if (packageName.isBlank() || graceMinutes <= 0) return
             cancelGraceExpiry(packageName)
-            val task = Runnable {
+
+            val scheduled = mutableListOf<Runnable>()
+
+            // 1. Schedule mid-session silent haptic anchors & 60s gentle sunset warning
+            val cues = GraceReminderPlanner.planReminders(
+                graceMinutes = graceMinutes,
+                intention = intention,
+                studyTopic = studyTopic,
+                appName = appName
+            )
+            cues.forEach { cue ->
+                val cueTask = Runnable {
+                    val svc = instance ?: return@Runnable
+                    val state = NightHavenRepository.state.value
+                    if (currentForegroundPackage == packageName &&
+                        NightHavenRepository.isGuardActivelyEnforcedNow() &&
+                        packageName in state.settings.monitoredPackages &&
+                        !isOverlayShowing.get() &&
+                        !NightSanctuaryOverlayController.isShowing()
+                    ) {
+                        GentlePulseBannerController.show(
+                            context = svc,
+                            type = cue.type,
+                            message = cue.message,
+                            hapticsEnabled = state.settings.hapticsEnabled
+                        )
+                    }
+                }
+                scheduled.add(cueTask)
+                mainHandler.postDelayed(cueTask, cue.delayMs)
+            }
+
+            // 2. Schedule final curtain re-entry when grace expires
+            val expiryTask = Runnable {
                 val svc = instance ?: return@Runnable
                 val state = NightHavenRepository.state.value
                 if (currentForegroundPackage == packageName &&
-                    state.settings.guardEnabled &&
+                    NightHavenRepository.isGuardActivelyEnforcedNow() &&
                     packageName in state.settings.monitoredPackages &&
                     !NightHavenRepository.isInGracePeriod(packageName) &&
                     !isOverlayShowing.get()
                 ) {
+                    GentlePulseBannerController.dismiss()
                     svc.triggerOverlay(packageName, appName)
                 }
             }
-            expiryRunnables[packageName] = task
-            mainHandler.postDelayed(task, graceMinutes * 60_000L + 500L)
+            scheduled.add(expiryTask)
+            sessionRunnables[packageName] = scheduled
+            mainHandler.postDelayed(expiryTask, graceMinutes * 60_000L + 500L)
         }
 
         fun cancelGraceExpiry(packageName: String) {
-            expiryRunnables.remove(packageName)?.let { mainHandler.removeCallbacks(it) }
+            sessionRunnables.remove(packageName)?.forEach { mainHandler.removeCallbacks(it) }
+        }
+
+        fun scheduleTemporaryPauseExpiry(pauseMinutes: Int) {
+            if (pauseMinutes <= 0) return
+            cancelTemporaryPauseExpiry()
+
+            // 60s gentle sunset warning before temporary pause ends
+            if (pauseMinutes >= 2) {
+                val warnTask = Runnable {
+                    val svc = instance ?: return@Runnable
+                    val pkg = currentForegroundPackage ?: return@Runnable
+                    val state = NightHavenRepository.state.value
+                    if (pkg in state.settings.monitoredPackages &&
+                        !isOverlayShowing.get() &&
+                        !NightSanctuaryOverlayController.isShowing()
+                    ) {
+                        GentlePulseBannerController.show(
+                            context = svc,
+                            type = GraceReminderType.SUNSET_WARNING,
+                            message = "临时暂停还有 60 秒结束，即将自动恢复守护",
+                            hapticsEnabled = state.settings.hapticsEnabled
+                        )
+                    }
+                }
+                tempPauseRunnables.add(warnTask)
+                mainHandler.postDelayed(warnTask, (pauseMinutes - 1) * 60_000L)
+            }
+
+            // Auto-re-arm curtain immediately when temporary pause ends
+            val rearmTask = Runnable {
+                val svc = instance ?: return@Runnable
+                val pkg = currentForegroundPackage ?: return@Runnable
+                val state = NightHavenRepository.state.value
+                if (NightHavenRepository.isGuardActivelyEnforcedNow() &&
+                    pkg in state.settings.monitoredPackages &&
+                    !NightHavenRepository.isInGracePeriod(pkg) &&
+                    !isOverlayShowing.get()
+                ) {
+                    GentlePulseBannerController.dismiss()
+                    svc.triggerOverlay(pkg, svc.resolveAppLabel(pkg))
+                }
+            }
+            tempPauseRunnables.add(rearmTask)
+            mainHandler.postDelayed(rearmTask, pauseMinutes * 60_000L + 500L)
+        }
+
+        fun cancelTemporaryPauseExpiry() {
+            tempPauseRunnables.forEach { mainHandler.removeCallbacks(it) }
+            tempPauseRunnables.clear()
         }
     }
 
@@ -113,6 +209,25 @@ class NightGuardAccessibilityService : AccessibilityService() {
         ) {
             return
         }
+
+        // Safety-first bypass: incoming cellular, emergency, or VoIP calls (WeChat/QQ)
+        // ALWAYS break through any active Sanctuary or Friction overlay immediately.
+        val rawEventPkg = event.packageName?.toString()
+        val rawEventClass = event.className?.toString()
+        if (IncomingCallBypassPolicy.isCallOrEmergencyWindow(rawEventPkg, rawEventClass)) {
+            if (NightSanctuaryOverlayController.isShowing()) {
+                NightSanctuaryOverlayController.dismiss(keepLockActive = true)
+            }
+            if (NightOverlayController.isShowing()) {
+                NightOverlayController.dismiss(returnedHome = false)
+            }
+            GentlePulseBannerController.dismiss()
+            if (!rawEventPkg.isNullOrBlank()) {
+                currentForegroundPackage = rawEventPkg
+            }
+            return
+        }
+
         if (isOverlayShowing.get() ||
             NightOverlayController.isShowing() ||
             NightSanctuaryOverlayController.isShowing()
@@ -156,7 +271,7 @@ class NightGuardAccessibilityService : AccessibilityService() {
             return
         }
 
-        if (!state.settings.guardEnabled) return
+        if (!NightHavenRepository.isGuardActivelyEnforcedNow()) return
         if (activePkg !in state.settings.monitoredPackages) return
         if (NightHavenRepository.isInGracePeriod(activePkg)) return
 
@@ -215,7 +330,9 @@ class NightGuardAccessibilityService : AccessibilityService() {
     override fun onDestroy() {
         super.onDestroy()
         instance = null
-        expiryRunnables.values.forEach { mainHandler.removeCallbacks(it) }
-        expiryRunnables.clear()
+        sessionRunnables.values.forEach { list -> list.forEach { mainHandler.removeCallbacks(it) } }
+        sessionRunnables.clear()
+        cancelTemporaryPauseExpiry()
+        GentlePulseBannerController.dismiss()
     }
 }
