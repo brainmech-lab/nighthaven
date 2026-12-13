@@ -42,8 +42,8 @@ data class MicroCard(
 data class NightWindow(
     val startHour: Int = 22,
     val startMinute: Int = 30,
-    val endHour: Int = 2,
-    val endMinute: Int = 30
+    val endHour: Int = 6,
+    val endMinute: Int = 0
 ) {
     fun formattedRange(): String =
         "%02d:%02d - %02d:%02d".format(startHour, startMinute, endHour, endMinute)
@@ -107,6 +107,7 @@ enum class UnlockSanctuaryMode(val label: String) {
 
 data class GuardSettings(
     val guardEnabled: Boolean = true,
+    val guardPausedUntilMs: Long = 0L,
     val nightWindow: NightWindow = NightWindow(),
     val hapticsEnabled: Boolean = true,
     val unlockSanctuaryMode: UnlockSanctuaryMode = UnlockSanctuaryMode.NIGHT_ONLY,

@@ -2,6 +2,7 @@ package com.nighthaven.app.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.nighthaven.app.domain.engine.AntiSabotagePolicy
 import com.nighthaven.app.domain.engine.CompanionDialogueEngine
 import com.nighthaven.app.domain.engine.FlameCompanionEngine
 import com.nighthaven.app.domain.engine.NightWindowPolicy
@@ -66,6 +67,24 @@ object NightHavenRepository {
     fun isInGracePeriod(packageName: String): Boolean {
         val until = graceUntilMap[packageName] ?: return false
         return System.currentTimeMillis() < until
+    }
+
+    fun isGuardActivelyEnforcedNow(nowMs: Long = System.currentTimeMillis()): Boolean {
+        val s = _state.value.settings
+        return AntiSabotagePolicy.isGuardActivelyEnforced(
+            guardEnabled = s.guardEnabled,
+            guardPausedUntilMs = s.guardPausedUntilMs,
+            nowMs = nowMs
+        )
+    }
+
+    fun pauseGuardTemporarily(minutes: Int = AntiSabotagePolicy.TEMPORARY_PAUSE_MINUTES) {
+        val until = System.currentTimeMillis() + minutes * 60_000L
+        updateSettings { it.copy(guardEnabled = true, guardPausedUntilMs = until) }
+    }
+
+    fun resumeGuardImmediately() {
+        updateSettings { it.copy(guardEnabled = true, guardPausedUntilMs = 0L) }
     }
 
     fun updateSettings(transform: (GuardSettings) -> GuardSettings) {
@@ -256,6 +275,7 @@ object NightHavenRepository {
         return JSONObject().apply {
             put("settings", JSONObject().apply {
                 put("guardEnabled", s.guardEnabled)
+                put("guardPausedUntilMs", s.guardPausedUntilMs)
                 put("startHour", s.nightWindow.startHour)
                 put("startMinute", s.nightWindow.startMinute)
                 put("endHour", s.nightWindow.endHour)
@@ -303,11 +323,12 @@ object NightHavenRepository {
         val settings = if (sj != null) {
             GuardSettings(
                 guardEnabled = sj.optBoolean("guardEnabled", true),
+                guardPausedUntilMs = sj.optLong("guardPausedUntilMs", 0L),
                 nightWindow = NightWindow(
                     startHour = sj.optInt("startHour", 22),
                     startMinute = sj.optInt("startMinute", 30),
-                    endHour = sj.optInt("endHour", 2),
-                    endMinute = sj.optInt("endMinute", 30)
+                    endHour = sj.optInt("endHour", 6),
+                    endMinute = sj.optInt("endMinute", 0)
                 ),
                 hapticsEnabled = sj.optBoolean("hapticsEnabled", true),
                 unlockSanctuaryMode = UnlockSanctuaryMode.entries.firstOrNull {
