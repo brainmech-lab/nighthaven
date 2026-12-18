@@ -48,10 +48,10 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 private val QUICK_WORRIES = listOf(
-    "简历没回音，有点沮丧",
-    "知识点没背完，心里紧绷",
-    "宿舍太安静，有点孤单",
-    "脑子超载，停不下来"
+    "今天任务没推完，心里紧绷",
+    "复盘/备考压力大，脑子停不下来",
+    "夜深有点孤单，情绪发空",
+    "明明很累却睡不着，有点焦虑"
 )
 
 private data class EmberParticle(

@@ -147,7 +147,7 @@ fun HomeScreen(
                 )
                 Text(
                     text = if (health.isNightLauncherDefault) "深夜桌面接管中 · ${state.settings.nightWindow.formattedRange()}"
-                    else if (health.coreScore == 4) "澎湃护栏已就绪 · ${state.settings.nightWindow.formattedRange()}"
+                    else if (health.coreScore == 4) "护栏已就绪 · ${state.settings.nightWindow.formattedRange()}"
                     else "护栏体检 ${health.coreScore}/4 · 点击完善",
                     color = NightPalette.MutedAsh,
                     fontSize = 12.sp

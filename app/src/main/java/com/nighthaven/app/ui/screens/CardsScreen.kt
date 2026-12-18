@@ -66,7 +66,7 @@ fun CardsScreen(
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "零说教、纯科学，专门在深夜替代擦边直播的 2 分钟认知营养。",
+            text = "零说教、纯机制，把睡眠节律、多巴胺 RPE 与防拖延原理浓缩成 1 分钟暗光卡片。",
             color = NightPalette.MutedAsh,
             fontSize = 12.sp
         )

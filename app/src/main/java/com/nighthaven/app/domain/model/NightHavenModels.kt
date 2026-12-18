@@ -15,18 +15,18 @@ enum class UsageIntention(val label: String) {
 }
 
 enum class EmotionTag(val label: String, val subtitle: String) {
-    LONELY("宿舍太安静 · 有点孤单", "想找点活生生的人气陪着"),
-    JOB_STRESS("求职/备考压力大", "脑子紧绷，想找个出口麻痹一下"),
+    LONELY("深夜独处 · 有点孤单", "想找点热闹或声音陪着"),
+    JOB_STRESS("工作/备考压力大", "脑子紧绷，想找个出口麻痹一下"),
     BORED_DRIFT("无聊放空 · 习惯性点开", "大拇指自己滑过去了"),
     EXHAUSTED("身体很累但睡不着", "精力耗竭，前额叶已下线"),
-    POST_SLIP_EMPTY("刚看完 · 空虚或自责", "先接住自己，不要陷入羞耻闭环")
+    POST_SLIP_EMPTY("刚刷完 · 空虚或自责", "先接住自己，不要陷入羞耻闭环")
 }
 
 enum class CardCategory(val label: String) {
-    ALGORITHM_HOOK("拆穿擦边钩子"),
-    INTIMACY_SCIENCE("科学性认知与亲密"),
-    STRESS_RECOVERY("高压求职/备考减压"),
-    SOCIAL_MICRO_STEP("现实社交无痛微步")
+    ALGORITHM_HOOK("EP04 · 多巴胺与RPE"),
+    INTIMACY_SCIENCE("EP03 · 睡眠禁区与节律"),
+    STRESS_RECOVERY("EP05 · 拖延与前额叶"),
+    SOCIAL_MICRO_STEP("神经减压与情绪急救")
 }
 
 data class MicroCard(

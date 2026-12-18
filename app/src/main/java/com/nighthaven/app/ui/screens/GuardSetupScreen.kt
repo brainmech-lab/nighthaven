@@ -71,6 +71,11 @@ fun GuardSetupScreen(
     onRefreshHealth: () -> Unit
 ) {
     val context = LocalContext.current
+    val isXiaomiDevice = remember(context) {
+        HyperOsSurvivalHelper.resolveSystemHomePackage(context) == "com.miui.home" ||
+            android.os.Build.MANUFACTURER.equals("xiaomi", ignoreCase = true) ||
+            android.os.Build.BRAND.equals("redmi", ignoreCase = true)
+    }
     var installedApps by remember { mutableStateOf<List<InstalledAppInfo>>(emptyList()) }
     var showMonitoredPicker by remember { mutableStateOf(false) }
     var showWhitelistPicker by remember { mutableStateOf(false) }
@@ -145,8 +150,8 @@ fun GuardSetupScreen(
 
     if (showMonitoredPicker) {
         AppPickerDialog(
-            title = "自定义受守护的娱乐/直播应用",
-            subtitle = "手机里任何容易让你深夜滑入的应用都可以勾选加入",
+            title = "自定义受守护的高刺激信息流应用",
+            subtitle = "手机里任何容易让你深夜滑入停不下来的应用都可以勾选加入",
             allApps = installedApps,
             selectedPackages = state.settings.monitoredPackages,
             onTogglePackage = { pkg, checked ->
@@ -260,7 +265,7 @@ fun GuardSetupScreen(
             )
             ToggleRow(
                 title = "开启线性马达掌心触觉呼吸",
-                subtitle = "完全静音，用红米 K70E 线性马达模拟呼吸起伏",
+                subtitle = "完全静音，调动手机线性马达模拟 4s 吸气 / 6s 吐气起伏",
                 checked = state.settings.hapticsEnabled,
                 onCheckedChange = { enabled ->
                     NightHavenRepository.updateSettings { it.copy(hapticsEnabled = enabled) }
@@ -269,7 +274,7 @@ fun GuardSetupScreen(
         }
 
         // Extensible Monitored Apps
-        SectionCard(title = "受守护的娱乐/直播应用（已选 ${state.settings.monitoredPackages.size} 个）") {
+        SectionCard(title = "受守护的高刺激信息流应用（已选 ${state.settings.monitoredPackages.size} 个）") {
             Text(
                 text = "支持扫描手机上全部已安装应用，自由添加/移除任意容易让你分心的 App：",
                 color = NightPalette.MutedAsh,
@@ -300,10 +305,10 @@ fun GuardSetupScreen(
             }
         }
 
-        // Extensible Minimalist Sanctuary (Unlock Auto-Launch — 100% preserves Xiaomi Full-Screen Gestures!)
+        // Extensible Minimalist Sanctuary (Unlock Auto-Launch — 100% preserves Full-Screen Gestures!)
         SectionCard(title = "极简沉浸桌面 & 白名单工具（已选 ${state.settings.pinnedUtilityPackages.size} 个）") {
             Text(
-                text = "完全保留小米全面屏手势（绝不变三键）！自由决定什么时候解锁手机自动直达极简桌面：",
+                text = "不劫持系统默认桌面，100% 保留全面屏手势！自由决定何时解锁手机自动直达极简桌面：",
                 color = NightPalette.MutedAsh,
                 fontSize = 12.sp,
                 lineHeight = 18.sp
@@ -388,8 +393,14 @@ fun GuardSetupScreen(
             }
         }
 
-        // HyperOS 4-Step Anti-Kill Wizard
-        SectionCard(title = "澎湃 OS 防清后台 4 步体检（${health.coreScore}/4）") {
+        // OEM Anti-Kill 4-Step Survival Wizard
+        SectionCard(
+            title = if (isXiaomiDevice) {
+                "澎湃 OS 防清后台 4 步体检（${health.coreScore}/4）"
+            } else {
+                "系统防清后台 4 步体检（${health.coreScore}/4）"
+            }
+        ) {
             CheckStepRow(
                 title = "1. 开启悬浮窗权限",
                 done = health.overlayEnabled,
@@ -403,7 +414,7 @@ fun GuardSetupScreen(
                 onClick = { HyperOsSurvivalHelper.openAccessibilitySettings(context) }
             )
             CheckStepRow(
-                title = "3. 电池无限制 + 澎湃自启动",
+                title = if (isXiaomiDevice) "3. 电池无限制 + 澎湃自启动" else "3. 电池无限制 + 允许后台自启动",
                 done = health.batteryUnrestricted,
                 actionLabel = "去设置",
                 onClick = { HyperOsSurvivalHelper.openBatterySettings(context) }
@@ -417,7 +428,11 @@ fun GuardSetupScreen(
                     shape = RoundedCornerShape(100.dp),
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("直达小米自启动", color = NightPalette.WarmLinen, fontSize = 12.sp)
+                    Text(
+                        text = if (isXiaomiDevice) "直达小米自启动" else "应用详情 / 自启动",
+                        color = NightPalette.WarmLinen,
+                        fontSize = 12.sp
+                    )
                 }
                 OutlinedButton(
                     onClick = onRefreshHealth,
@@ -427,7 +442,7 @@ fun GuardSetupScreen(
                 }
             }
             ToggleRow(
-                title = "4. 已在多任务界面长按「栖夜」点了小锁",
+                title = "4. 已在多任务界面将「栖夜」锁定防清理",
                 subtitle = "加锁后一键清后台不会杀死无障碍守护",
                 checked = state.settings.hyperOsRecentsLockedConfirmed,
                 onCheckedChange = { confirmed ->
@@ -526,7 +541,7 @@ fun GuardSetupScreen(
         }
 
         // Open-Source Trust & Ethical Support Card
-        SectionCard(title = "开源透明与隐私自证 · 栖夜 v1.0.0-beta1") {
+        SectionCard(title = "开源透明与隐私自证 · 栖夜 v1.0.0-beta2") {
             Text(
                 text = "✓ 未申请 INTERNET 联网权限（系统底层物理断网）\n" +
                     "✓ 无障碍仅识别应用包名，已关闭屏幕文字读取\n" +
@@ -537,7 +552,7 @@ fun GuardSetupScreen(
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "由 20 岁独立开发者从真实深夜自救出发打造。如果栖夜帮你守住了几个本会被算法吞掉的夜晚，欢迎在开源社区分享给同样需要的同路人。",
+                text = "「大脑底层机制实验室」开源神经科学自救实验工具。如果栖夜帮你守住了本会被算法吞掉的睡眠与专注，欢迎在社区分享给同路人。",
                 color = NightPalette.MutedAsh,
                 fontSize = 12.sp,
                 lineHeight = 18.sp

@@ -17,8 +17,8 @@ object FrictionEngine {
 
     private val SOBER_PHRASES = listOf(
         "此刻我清醒选择放行，看完即刻放下手机去睡觉",
-        "我知道这是算法钩子，我只停留五分钟不沉溺",
-        "比起短暂刺激，我更珍惜明天的精力与求职状态"
+        "我知道这是多巴胺钩子，我只停留五分钟不沉溺",
+        "比起廉价信息流刺激，我更珍惜明天的清醒精力"
     )
 
     fun buildChallenge(
@@ -63,7 +63,7 @@ object FrictionEngine {
                     waitSeconds = 45,
                     requiredPhrase = phrase,
                     headline = "深夜第 $attemptNumber 次尝试 · 强阻力清醒锁",
-                    subline = "此刻最容易被擦边直播吸走 1 小时。若仍坚持进入，请等待 45 秒并完整手打清醒确认语。",
+                    subline = "此刻最容易被无限信息流吸走 1 小时并打散困意。若仍坚持进入，请等待 45 秒并完整手打清醒确认语。",
                     graceMinutesIfProceed = 3
                 )
             }

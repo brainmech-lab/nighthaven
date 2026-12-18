@@ -109,7 +109,7 @@ class NightKeepAliveService : Service() {
                 "栖夜深夜守护常驻通知",
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "静音保持栖夜在澎湃OS后台稳定运行与解锁唤起极简台"
+                description = "静音保持栖夜在系统后台稳定运行与解锁唤起极简台"
                 setShowBadge(false)
             }
             mgr.createNotificationChannel(channel)

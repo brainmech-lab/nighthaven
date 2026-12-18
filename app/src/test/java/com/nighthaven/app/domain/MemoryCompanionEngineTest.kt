@@ -38,6 +38,6 @@ class MemoryCompanionEngineTest {
 
         val greeting = MemoryCompanionEngine.memoryAwareGreeting(NightHavenState(), insight, isNight = true)
         assertTrue(greeting.contains("3 次"))
-        assertTrue(greeting.contains("求职/备考压力大"))
+        assertTrue(greeting.contains(EmotionTag.JOB_STRESS.label))
     }
 }
