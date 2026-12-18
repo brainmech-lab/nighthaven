@@ -1,7 +1,7 @@
 # NightHaven (栖夜)
 
 <p align="left">
-  <a href="https://github.com/guanghaowu/nighthaven/actions/workflows/android-ci.yml"><img src="https://github.com/guanghaowu/nighthaven/actions/workflows/android-ci.yml/badge.svg" alt="Android CI"></a>
+  <a href="https://github.com/brainmech-lab/nighthaven/actions/workflows/android-ci.yml"><img src="https://github.com/brainmech-lab/nighthaven/actions/workflows/android-ci.yml/badge.svg" alt="Android CI"></a>
   <img src="https://img.shields.io/badge/APK-1.16%20MB-F4B860" alt="APK Size">
   <img src="https://img.shields.io/badge/Internet%20Permission-NONE-7FB69E" alt="Zero Internet Permission">
   <img src="https://img.shields.io/badge/License-MIT-blue" alt="MIT License">
@@ -11,7 +11,7 @@
 
 > **A 1.16 MB, zero-internet, dorm-silent Android nocturnal sanctuary & anti-doomscrolling companion — built with native Kotlin + Jetpack Compose, preserving 100% of system Full-Screen Gestures.**
 
-**NightHaven** is designed for people who find themselves mindlessly pulled into late-night livestreams, short-form videos, or softcore feeds when stressed or lonely — and who are tired of preachy blockers that reset streaks to zero or get killed by a single swipe in Recents.
+**NightHaven** is designed for people who find themselves mindlessly pulled into late-night short-form videos or high-arousal algorithmic feeds when stressed or lonely — and who are tired of preachy blockers that reset streaks to zero or get killed by a single swipe in Recents.
 
 Instead of shame, it combines **adaptive cognitive friction**, **silent linear-motor affective haptics**, and a **non-punitive living flame companion**.
 
@@ -31,7 +31,7 @@ Instead of shame, it combines **adaptive cognitive friction**, **silent linear-m
 
 ## Download
 
-Grab the latest signed Release APK from [GitHub Releases](https://github.com/guanghaowu/nighthaven/releases).
+Grab the latest signed Release APK from [GitHub Releases](https://github.com/brainmech-lab/nighthaven/releases).
 
 ## Build & Test Locally
 

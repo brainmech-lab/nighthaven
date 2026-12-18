@@ -14,9 +14,9 @@
 ---
 
 ### 📱 Android 方案：栖夜（NightHaven）开源实验版
-* **体量与开源**：约 1.2 MB，MIT 开源可审计（代码仓库：`https://github.com/guanghaowu/nighthaven`）
+* **体量与开源**：约 1.2 MB，MIT 开源可审计（代码仓库：`https://github.com/brainmech-lab/nighthaven`）
 * **下载直链（推荐国内镜像）**：`[替换为你的 Gitee / 阿里云盘 / 蓝奏云 / 对象存储 APK 直链]`
-* **备用下载（GitHub Releases）**：`https://github.com/guanghaowu/nighthaven/releases`
+* **备用下载（GitHub Releases）**：`https://github.com/brainmech-lab/nighthaven/releases`
 
 #### 1. 为什么可以放心开启“无障碍”和“悬浮窗”？（物理级自证）
 很多同学担心防沉迷软件需要无障碍权限会偷看聊天记录或密码。栖夜在系统底层做了两条可审计的硬边界：

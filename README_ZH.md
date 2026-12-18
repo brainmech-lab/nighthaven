@@ -1,7 +1,7 @@
 # 栖夜 · NightHaven
 
 <p align="left">
-  <a href="https://github.com/guanghaowu/nighthaven/actions/workflows/android-ci.yml"><img src="https://github.com/guanghaowu/nighthaven/actions/workflows/android-ci.yml/badge.svg" alt="Android CI"></a>
+  <a href="https://github.com/brainmech-lab/nighthaven/actions/workflows/android-ci.yml"><img src="https://github.com/brainmech-lab/nighthaven/actions/workflows/android-ci.yml/badge.svg" alt="Android CI"></a>
   <img src="https://img.shields.io/badge/APK-1.16%20MB-F4B860" alt="APK Size">
   <img src="https://img.shields.io/badge/联网权限-无-7FB69E" alt="Zero Internet Permission">
   <img src="https://img.shields.io/badge/License-MIT-blue" alt="MIT License">
@@ -43,7 +43,7 @@
 
 ## 下载体验
 
-直接前往 [GitHub Releases](https://github.com/guanghaowu/nighthaven/releases) 下载最新正式签名 APK（约 1.16 MB）。
+直接前往 [GitHub Releases](https://github.com/brainmech-lab/nighthaven/releases) 下载最新正式签名 APK（约 1.16 MB）。
 
 ## 本地构建与测试
 
