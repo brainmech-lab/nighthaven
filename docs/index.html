@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>栖夜 NightHaven · 大脑底层机制实验室开源工具包</title>
+  <meta name="description" content="1.17 MB 零联网物理隐私、100% 保留全面屏手势的脑科学防沉迷与触觉呼吸伴侣（含 Android 开源版与 iOS 快捷指令平替方案）。" />
+  <style>
+    :root {
+      --bg: #0B0D12;
+      --surface: #141821;
+      --card: #1A1F2B;
+      --border: #262D3D;
+      --amber: #F0B46E;
+      --amber-soft: rgba(240, 180, 110, 0.14);
+      --sage: #9EB3A2;
+      --sage-soft: rgba(158, 179, 162, 0.14);
+      --text: #EFE9E1;
+      --muted: #9AA1AE;
+      --radius: 20px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: radial-gradient(circle at 50% 0%, #1A1510 0%, var(--bg) 42%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 28px 18px 64px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--amber); font-size: 12px; font-weight: 500; letter-spacing: 0.4px;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sage); }
+    header { text-align: center; padding: 14px 0 26px; }
+    h1 {
+      margin-top: 16px; font-size: clamp(28px, 7vw, 40px);
+      font-weight: 700; letter-spacing: -0.5px; color: var(--text);
+    }
+    .lead {
+      margin: 12px auto 0; max-width: 540px;
+      font-size: 15px; color: var(--muted);
+    }
+    .pills {
+      margin-top: 18px; display: flex; flex-wrap: wrap;
+      justify-content: center; gap: 8px;
+    }
+    .pill {
+      font-size: 12px; color: var(--sage); background: var(--sage-soft);
+      padding: 5px 12px; border-radius: 999px;
+    }
+    .tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      background: var(--surface); padding: 6px; border-radius: 999px;
+      border: 1px solid var(--border); margin: 12px 0 22px;
+    }
+    .tab-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 11px 12px; border-radius: 999px; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background: var(--amber); color: #1A1208;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; margin-bottom: 16px;
+    }
+    .card h2 {
+      font-size: 17px; font-weight: 600; margin-bottom: 10px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .card h3 { font-size: 15px; font-weight: 600; color: var(--amber); margin: 14px 0 6px; }
+    .card p, .card li { font-size: 14px; color: var(--muted); }
+    .card ul, .card ol { padding-left: 20px; display: grid; gap: 8px; }
+    .cta-group { display: grid; gap: 10px; margin-top: 14px; }
+    .btn-primary {
+      display: block; text-align: center; text-decoration: none;
+      background: var(--amber); color: #1A1208; font-weight: 700; font-size: 15px;
+      padding: 14px 18px; border-radius: 999px; transition: opacity 0.15s;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-secondary {
+      display: block; text-align: center; text-decoration: none;
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      font-weight: 500; font-size: 13px; padding: 11px 16px; border-radius: 999px;
+    }
+    .note {
+      margin-top: 12px; padding: 12px 14px; border-radius: 14px;
+      background: var(--amber-soft); color: var(--amber); font-size: 12.5px;
+    }
+    .gallery {
+      display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 10px;
+      scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+    }
+    .shot {
+      flex: 0 0 215px; scroll-snap-align: start;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden;
+    }
+    .shot img { width: 100%; display: block; height: auto; }
+    .shot span {
+      display: block; padding: 8px 10px; font-size: 12px;
+      color: var(--muted); text-align: center;
+    }
+    .ep-grid { display: grid; gap: 12px; }
+    .ep-item {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 16px;
+    }
+    .ep-tag {
+      display: inline-block; font-size: 11px; font-weight: 600;
+      color: var(--amber); background: var(--amber-soft);
+      padding: 2px 9px; border-radius: 999px; margin-bottom: 6px;
+    }
+    .ep-item strong { display: block; font-size: 14.5px; color: var(--text); margin-bottom: 4px; }
+    .copy-box {
+      margin-top: 10px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 14px; font-size: 13px; color: var(--text);
+    }
+    .copy-btn {
+      margin-top: 10px; width: 100%; border: 1px solid var(--amber);
+      background: var(--amber-soft); color: var(--amber);
+      padding: 10px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .trust-list { list-style: none; padding-left: 0 !important; }
+    .trust-list li { color: var(--sage); }
+    footer {
+      text-align: center; margin-top: 28px; font-size: 12px; color: var(--muted);
+    }
+    footer a { color: var(--amber); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="badge"><span class="dot"></span>大脑底层机制实验室 · 开源实验工具</div>
+      <h1>栖夜 · NightHaven</h1>
+      <p class="lead">前额叶在深夜和高压下会自动掉线。别拿意志力硬刚算法，用「物理递增阻力 + 意图门控 + 掌心触觉呼吸」守住你的睡眠与专注边界。</p>
+      <div class="pills">
+        <span class="pill">1.17 MB 极简原生</span>
+        <span class="pill">无 INTERNET 联网权限</span>
+        <span class="pill">关闭屏幕文字读取</span>
+        <span class="pill">MIT 开源可审计</span>
+      </div>
+    </header>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" id="btn-android" onclick="switchTab('android')">Android 开源版</button>
+      <button class="tab-btn" id="btn-ios" onclick="switchTab('ios')">iOS 快捷指令平替</button>
+    </div>
+
+    <!-- Android Panel -->
+    <section class="panel active" id="panel-android">
+      <div class="card">
+        <h2>下载栖夜 v1.0.0-beta2.1（免费 · 开源）</h2>
+        <p>适配小米/红米、华为、荣耀、OPPO、vivo、三星等主流安卓机型，不劫持系统默认桌面，100% 保留全面屏手势。</p>
+        <div class="cta-group">
+          <a class="btn-primary" href="https://github.com/guanghaowu/nighthaven/releases/download/v1.0.0-beta2.1/NightHaven-v1.0.0-beta2.1.apk">
+            直接下载 APK 安装包（1.17 MB）
+          </a>
+          <a class="btn-secondary" href="https://github.com/guanghaowu/nighthaven/releases/tag/v1.0.0-beta2.1" target="_blank" rel="noopener">
+            前往 GitHub Releases（含 15 秒演示视频 & 历史版本）
+          </a>
+        </div>
+        <div class="note">
+          安装提示：目前为个人开源直装包、未上架商业应用市场，安装时系统会提示“未备案/未知来源”，点击「仍要安装 / 授权本次安装」即可。若国内网络直下较慢，可复制链接稍后重试或查看 B 站置顶评论备用方式。
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>实机画面预览</h2>
+        <div class="gallery">
+          <div class="shot">
+            <img src="media/04_friction_overlay.png" alt="深夜第1阶护栏拦截" loading="lazy" />
+            <span>深夜第 1 阶护栏 · 意图门控</span>
+          </div>
+          <div class="shot">
+            <img src="media/02_cards_ep03_05.png" alt="EP03-05 脑科学暗光微卡片" loading="lazy" />
+            <span>24 张 EP03–05 脑科学微卡片</span>
+          </div>
+          <div class="shot">
+            <img src="media/01_home.png" alt="零惩罚守夜火苗首页" loading="lazy" />
+            <span>零惩罚守夜火苗 & 7 天归因</span>
+          </div>
+          <div class="shot">
+            <img src="media/03_guard_privacy.png" alt="物理断网隐私自证" loading="lazy" />
+            <span>物理断网隐私自证 & 本地备份</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>物理级隐私自证（为什么可以放心开无障碍？）</h2>
+        <ul class="trust-list">
+          <li>✓ 未申请 INTERNET 与 ACCESS_NETWORK_STATE 权限：Android 系统内核直接物理断网，无法上传任何 1 字节数据。</li>
+          <li>✓ 无障碍明确关闭窗口内容读取（canRetrieveWindowContent="false"）：仅监听前台应用包名切换，无法读取聊天记录、屏幕文字或密码。</li>
+          <li>✓ 全部记录仅保存在本机，支持一键导出 / 恢复 JSON 备份，永久无广告、无账号。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>30 秒配置（打开「护栏」页完成 4 步体检）</h2>
+        <ol>
+          <li><strong>开启悬浮窗权限</strong>：实现 &lt;5ms 拦截信息流与零黑屏极简桌面。</li>
+          <li><strong>开启「栖夜深夜守护服务」无障碍</strong>：仅用于识别打开受守护的高刺激 App。</li>
+          <li><strong>电池无限制 + 允许后台自启动</strong>：防止夜间系统杀后台。</li>
+          <li><strong>多任务界面加锁</strong>：上滑呼出最近任务，给「栖夜」点上小锁。</li>
+        </ol>
+        <p style="margin-top: 10px; font-size: 13px;">小米 / 红米用户可在护栏页顺手开启「后台弹出界面」，解锁即可丝滑直达极简桌面且完全保留全面屏手势。</p>
+      </div>
+    </section>
+
+    <!-- iOS Panel -->
+    <section class="panel" id="panel-ios">
+      <div class="card">
+        <h2>iOS 1 分钟免安装平替：原生「快捷指令」多巴胺摩擦锁</h2>
+        <p>iOS 系统限制第三方后台无障碍拦截，但用系统自带「快捷指令」即可实现同款 EP04 停顿干预，零第三方软件、零隐私风险：</p>
+        <ol style="margin-top: 12px;">
+          <li>打开 iPhone 自带 <strong>快捷指令</strong> → 底部点 <strong>自动化</strong> → 右上角 <strong>+</strong> → 选择 <strong>App</strong>。</li>
+          <li>勾选 <strong>哔哩哔哩 / 抖音 / 小红书</strong>，选择 <strong>「打开时」</strong> + <strong>「立即运行」</strong>（关闭运行前询问）。</li>
+          <li>新建空白自动化，按顺序添加 2 个动作：
+            <br />① 搜索并添加 <strong>等待</strong> → 设为 <strong>10 秒</strong>（强行打断“自动点击 → 即时奖赏”的条件反射）。
+            <br />② 搜索并添加 <strong>显示提醒</strong> → 勾选「显示取消按钮」，填入下方 EP04 提醒语。
+          </li>
+          <li><strong>进阶搭配（EP03 / EP05）</strong>：配合 iOS 自带「专注模式（睡眠 / 工作）」，在睡前 1 小时将主屏幕自动切换为仅含时钟、读书、播客的极简页面。</li>
+        </ol>
+        <div class="copy-box" id="ios-prompt">此刻打开的真实目的是？｜EP04 提醒：如果是漫无目的刷屏，现在点「取消」退出比 15 分钟后轻松十倍。</div>
+        <button class="copy-btn" id="copy-btn" onclick="copyIosPrompt()">一键复制上方 EP04 提醒语</button>
+      </div>
+    </section>
+
+    <!-- EP03-05 Protocol Mapping -->
+    <div class="card">
+      <h2>对照 B 站频道「大脑底层机制实验室」实操协议</h2>
+      <div class="ep-grid">
+        <div class="ep-item">
+          <span class="ep-tag">EP03 · 睡眠禁区与褪黑素</span>
+          <strong>防错失睡眠窗口协议</strong>
+          <p>高危时段设为 22:30 - 06:00。在睡眠禁区翻来覆去睡不着时，切入「纯黑宿舍模式」闭眼跟随线性马达 4s 吸气 / 6s 吐气降档，避免屏幕蓝光推迟褪黑素相位。</p>
+        </div>
+        <div class="ep-item">
+          <span class="ep-tag">EP04 · 刷手机空虚与多巴胺 RPE</span>
+          <strong>打断老虎机循环与意图门控</strong>
+          <p>给 B 站 / 抖音 / 小红书套上 3 阶递增阻力；放行前强制区分「漫无目的（3m）/ 短暂放松（5m）/ 刷课学习（30m 需填主题）」，60 秒温柔退潮时立刻收手。</p>
+        </div>
+        <div class="ep-item">
+          <span class="ep-tag">EP05 · 拖延症数学死循环</span>
+          <strong>拉高分心延迟（Delay）+ 压低启动摩擦</strong>
+          <p>白天需要深度写论文/写代码时，一键进入「极简沉浸桌面」只留必要工具，同时开启全天候防手贱冷静锁，把切去娱乐 App 的物理摩擦拉高到超过任务启动摩擦。</p>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      B 站：<strong>主动学习松弛好奇</strong>（大脑底层机制实验室） ·
+      <a href="https://github.com/guanghaowu/nighthaven" target="_blank" rel="noopener">GitHub 源码</a>
+    </footer>
+  </div>
+
+  <script>
+    function switchTab(tab) {
+      document.getElementById('btn-android').classList.toggle('active', tab === 'android');
+      document.getElementById('btn-ios').classList.toggle('active', tab === 'ios');
+      document.getElementById('panel-android').classList.toggle('active', tab === 'android');
+      document.getElementById('panel-ios').classList.toggle('active', tab === 'ios');
+    }
+    function copyIosPrompt() {
+      var txt = document.getElementById('ios-prompt').innerText;
+      var btn = document.getElementById('copy-btn');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function() {
+          btn.innerText = '已复制 ✓ 去快捷指令粘贴即可';
+          setTimeout(function() { btn.innerText = '一键复制上方 EP04 提醒语'; }, 2200);
+        });
+      }
+    }
+  </script>
+</body>
+</html>
