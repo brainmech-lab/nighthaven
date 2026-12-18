@@ -30,6 +30,17 @@
 
 ---
 
+## 实机预览
+
+<p align="left">
+  <img src="docs/media/04_friction_overlay.png" width="210" alt="深夜第1阶护栏拦截" />
+  <img src="docs/media/02_cards_ep03_05.png" width="210" alt="EP03-05 脑科学微卡片" />
+  <img src="docs/media/01_home.png" width="210" alt="零惩罚守夜火苗首页" />
+  <img src="docs/media/03_guard_privacy.png" width="210" alt="物理断网隐私自证" />
+</p>
+
+---
+
 ## 下载体验
 
 直接前往 [GitHub Releases](https://github.com/guanghaowu/nighthaven/releases) 下载最新正式签名 APK（约 1.16 MB）。
